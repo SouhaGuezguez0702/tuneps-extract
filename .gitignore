@@ -1,0 +1,20 @@
+# Clés API
+.env
+
+# Environnement et caches Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Corpus : jamais versionné
+data/*
+!data/.gitkeep
+
+# Annotations : ignorées jusqu'à la tâche 1.1
+annotations/*
+!annotations/.gitkeep
+
+# Configuration locale de Claude Code
+CLAUDE.md
+.claude/
