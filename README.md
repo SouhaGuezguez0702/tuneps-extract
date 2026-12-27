@@ -16,8 +16,20 @@ Extraction d'informations depuis des cahiers des charges tunisiens (PDF), avec c
 - `src/` : code Python
 - `docs/` : documents du projet
 
+## Utilisation
+Placer les PDF dans `data/raw/`, puis, depuis la racine du projet :
+
+```powershell
+.venv\Scripts\python src\extraction.py            # texte par page
+.venv\Scripts\python src\decoupage.py             # passages par article
+.venv\Scripts\python src\annotations.py creer     # fichier d'annotation vide
+.venv\Scripts\python src\annotations.py verifier  # vérification du format
+```
+
+Les règles d'annotation sont dans `docs/champs.md`.
+
 ## Avancement
-Phase 0 : mise en place. Voir `PLAN.md`.
+Bloc A (préparation) terminé. Voir `PLAN.md`.
 
 ## Avertissement
 Prototype pédagogique, qui ne constitue pas un avis juridique. Toute valeur doit être vérifiée dans le passage cité.
