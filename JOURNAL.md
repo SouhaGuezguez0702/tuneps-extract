@@ -72,3 +72,39 @@ Suivi des tâches, des décisions et de l'aide de l'IA.
 **Aide de l'IA (Claude Code) :**
 - Problème de doc11 signalé par Claude Code, choix de doc12 fait par moi.
 - Traitement de doc12 sans afficher son texte, modification des fichiers et texte de cette entrée.
+
+## 2026-12-28 : Annotation du réglage et bloc C, baselines
+
+**Fait :**
+- doc01, doc02 et doc04 annotés par moi : 33 lignes sur 33, format correct.
+- `src/normalisation.py` : valeurs mises sous une forme unique.
+- `src/regles.py` : règles communes aux approches 1 et 2.
+- `src/recherche.py` : BM25 et une requête par champ.
+- `src/evaluer.py` : lancement des deux approches, scores, détail dans `data/resultats/reglage.csv`.
+
+**Résultats sur les 3 documents de réglage (31 valeurs présentes, 33 passages) :**
+
+| | Valeurs justes | F1 | F1 même page |
+|---|---|---|---|
+| Regex, première exécution | 31 (33 données) | 0,97 | non calculé |
+| BM25 + règles, première exécution | 27 (32 données) | 0,86 | non calculé |
+| Regex, version finale | 31 (31 données) | 1,00 | 0,94 |
+| BM25 + règles, version finale | 31 (31 données) | 1,00 | 0,90 |
+
+BM25 : recall@1 = 0,52, recall@3 = 0,88, recall@5 = 0,94, recall@10 = 0,97, MRR = 0,70.
+
+**Corrections après la première exécution :**
+- BM25 : pour les spécifications et la garantie, les 5 passages retenus sont lus dans l'ordre du document, car on cherche le premier ordinateur.
+- Règles : dates de décrets, délais de caution et de mise en demeure écartés. Pénalité « par demi-journée » ajoutée après un essai sur doc03, hors évaluation.
+- Citations étendues aux lignes entières.
+
+**Limites :**
+- Scores optimistes : les règles ont été écrites et corrigées sur ces mêmes documents. Ils ne permettent pas de dire quelle approche est la meilleure.
+- Une valeur peut être juste mais venir d'un autre appareil, d'où le score « même page ». Ce score est sévère : la même information peut figurer à deux pages.
+- Les approches ne distinguent pas `absent`, `renvoi` et `à remplir` : elles donnent une valeur ou rien.
+
+**Décisions de Claude Code, à valider :** 1 mois = 30 jours et 1 an = 360 jours ; 1 To = 1000 Go ; type de mémoire, « 64 bits » du processeur et threads ignorés ; date et heure exigées ensemble ; 5 passages lus après BM25 ; BM25 programmé sans bibliothèque.
+
+**Aide de l'IA (Claude Code) :**
+- Écriture et test des quatre scripts, corrections, texte de cette entrée.
+- Texte et annotations des documents de test non affichés et non utilisés.

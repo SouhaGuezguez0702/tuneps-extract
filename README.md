@@ -24,12 +24,13 @@ Placer les PDF dans `data/raw/`, puis, depuis la racine du projet :
 .venv\Scripts\python src\decoupage.py             # passages par article
 .venv\Scripts\python src\annotations.py creer     # fichier d'annotation vide
 .venv\Scripts\python src\annotations.py verifier  # vérification du format
+.venv\Scripts\python src\evaluer.py              # regex et BM25, scores sur le réglage
 ```
 
 Les règles d'annotation sont dans `docs/champs.md`.
 
 ## Avancement
-Bloc A (préparation) terminé. Voir `PLAN.md`.
+Blocs A (préparation) et C (baselines) terminés. Voir `PLAN.md`.
 
 ## Avertissement
 Prototype pédagogique, qui ne constitue pas un avis juridique. Toute valeur doit être vérifiée dans le passage cité.

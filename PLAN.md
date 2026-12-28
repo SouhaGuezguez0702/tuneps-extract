@@ -2,7 +2,7 @@
 
 ## Où on en est
 
-Bloc A terminé. Prochaine étape : bloc B, annotation de doc01, doc02 et doc04 par Souha.
+Blocs A et C terminés, doc01, doc02 et doc04 annotés. Prochaines étapes : annotation des documents de test par Souha (B.3) et bloc D.
 
 Accord de l'encadrant sur l'accès aux données et le corpus : **en attente**.
 
@@ -25,17 +25,17 @@ Corpus : 12 PDF. Réglage : doc01, doc02, doc04. Test : doc05 à doc10, et doc12
 
 ## Bloc B : Annotation
 - [x] B.1 **[Souha]** Remplacer doc11, surtout en arabe, par doc12 dans le test
-- [ ] B.2 **[Souha]** Annoter doc01, doc02 et doc04 (33 lignes)
+- [x] B.2 **[Souha]** Annoter doc01, doc02 et doc04 (33 lignes)
 - [ ] B.3 **[Souha]** Annoter les documents de test (77 lignes)
 - [ ] B.4 **[Souha]** Réannoter environ 20 % des lignes après quelques jours
 - [ ] B.5 Calculer la cohérence entre les deux annotations
 
 ## Bloc C : Baselines (dès que B.2 est fait)
-- [ ] C.1 Normalisation : durées, dates, taux et plafonds, capacités
-- [ ] C.2 Évaluation : précision, rappel, F1 par champ ; recall@k et MRR pour la recherche
-- [ ] C.3 Approche 1 : regex
-- [ ] C.4 Approche 2 : BM25 + règles
-- [ ] C.5 Comparaison sur les documents de réglage
+- [x] C.1 Normalisation : durées, dates, taux et plafonds, capacités (`src/normalisation.py`)
+- [x] C.2 Évaluation : précision, rappel, F1 par champ ; recall@k et MRR pour la recherche (`src/evaluer.py`)
+- [x] C.3 Approche 1 : regex (`src/regles.py`)
+- [x] C.4 Approche 2 : BM25 + règles (`src/recherche.py`)
+- [x] C.5 Comparaison sur les documents de réglage
 
 ## Bloc D : Embeddings et LLM
 - [ ] D.1 Recherche par embeddings multilingues, puis hybride avec BM25
@@ -55,6 +55,9 @@ Corpus : 12 PDF. Réglage : doc01, doc02, doc04. Test : doc05 à doc10, et doc12
 Limites à signaler dans le rapport :
 - Si les documents de test sont annotés avant l'écriture des règles, Souha en connaît déjà le contenu.
 - Le système ne traite que le français : doc11, dont 19 pages sur 27 sont surtout en arabe, a été retiré du test avant toute annotation et tout résultat.
+
+- Les règles ont été écrites en voyant les 3 documents de réglage : les scores de réglage sont optimistes, seul le test compte.
+- Une valeur juste peut venir du mauvais appareil : donner aussi le score « même page ».
 
 ## Repli
 4 champs au lieu de 6. Pas d'OCR : les pages scannées sont une limite documentée.
