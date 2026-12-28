@@ -2,7 +2,7 @@
 
 ## Où on en est
 
-Blocs A, C et D terminés, doc01, doc02 et doc04 annotés. Prochaine étape : annotation des documents de test par Souha (B.3), puis bloc E.
+Blocs A, C et D terminés, doc01, doc02 et doc04 annotés. Version figée (`docs/gel.md`). Prochaine étape : annotation des documents de test par Souha (B.3), puis test unique (E.2).
 
 Accord de l'encadrant sur l'accès aux données et le corpus : **en attente**.
 
@@ -44,7 +44,7 @@ Corpus : 12 PDF. Réglage : doc01, doc02, doc04. Test : doc05 à doc10, et doc12
 - [x] D.4 Vérification automatique : refus si la citation est absente du passage
 
 ## Bloc E : Final
-- [ ] E.1 Figer le code, les prompts et les configurations
+- [x] E.1 Figer les règles, la consigne, les modèles et les configurations (`docs/gel.md`)
 - [ ] E.2 Lancer le test, une seule fois, sur les documents de test
 - [ ] E.3 **[Souha]** Vérifier à la main les citations et classer les erreurs
 - [ ] E.4 Tableaux, graphiques et liste des erreurs
@@ -58,8 +58,8 @@ Limites à signaler dans le rapport :
 
 - Les règles ont été écrites en voyant les 3 documents de réglage : les scores de réglage sont optimistes, seul le test compte.
 - Une valeur juste peut venir du mauvais appareil : donner aussi le score « même page ».
-- Le LLM est un petit modèle (1,7 milliard de paramètres), choisi pour tenir en mémoire : ses scores ne valent pas pour tous les LLM.
-- La vérification prouve que la citation existe et contient les nombres de la valeur. Elle ne contrôle ni l'unité ni le sens.
+- Le LLM (`mistral`) est un modèle local, choisi parmi deux qui tiennent sur le PC : ses scores ne valent pas pour tous les LLM.
+- La vérification prouve que la citation existe et contient les nombres de la valeur. Elle contrôle aussi l'unité, mais pas le sens.
 
 ## Repli
 4 champs au lieu de 6. Pas d'OCR : les pages scannées sont une limite documentée.

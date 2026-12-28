@@ -1,6 +1,6 @@
 """Appels aux modèles locaux d'Ollama. Rien ne sort de l'ordinateur.
 
-Modèles à installer une fois : ollama pull embeddinggemma ; ollama pull qwen3:1.7b
+Modèles à installer une fois : ollama pull embeddinggemma ; ollama pull mistral
 """
 import hashlib
 import json
@@ -9,10 +9,10 @@ import time
 import urllib.request
 
 import annotations as A
-from normalisation import normaliser
+from normalisation import normaliser, simple
 
 EMBEDDINGS = "embeddinggemma"
-LLM = "qwen3:1.7b"
+LLM = "mistral"  # choisi sur le réglage : F1 0,71 contre 0,45 pour qwen3:1.7b (voir JOURNAL.md)
 CONTEXTE = 8192  # taille maximale du texte lu par le LLM, en jetons
 CACHE = A.RACINE / "data" / "cache_modeles"  # une même demande n'est calculée qu'une fois
 TEMPS = {"calcul": 0.0}  # secondes de calcul des modèles, y compris celles déjà en cache
@@ -42,6 +42,15 @@ FORMATS = {
     "penalite_plafond": "nombre suivi de %", "garantie": "nombre suivi de mois ou ans",
     "criteres_evaluation": "une des deux étiquettes", "date_limite": "date puis heure",
 }
+
+# Écritures reconnues pour chaque unité (texte en minuscules, sans accents)
+UNITES = {"go": r"(?:go|gb)\b", "to": r"(?:to|tb)\b", "%": r"(?:%|pour cent\b)", "‰": r"(?:‰|pour mille\b|/\s*1000\b)",
+          "jour": r"jours?\b", "semaine": r"semaines?\b", "mois": r"mois\b", "an": r"(?:ans?|annees?)\b",
+          "pouce": r"(?:pouces?\b|\"|”|″|''|’’|′′)", "ghz": r"ghz\b", "coeur": r"coeurs?\b", "bit": r"bits?\b"}
+DUREES = {"jour", "semaine", "mois", "an"}
+UNITES_ATTENDUES = {"spec_ram": {"go", "to"}, "spec_stockage": {"go", "to"}, "spec_ecran": {"pouce"},
+                    "delai_livraison": DUREES, "garantie": DUREES,
+                    "penalite_taux": {"%", "‰"}, "penalite_plafond": {"%", "‰"}}
 
 
 def ollama(route, corps):
@@ -94,6 +103,32 @@ def demander(champ, passages):
     return reponse | {"jetons_lus": r.get("prompt_eval_count", 0)}
 
 
+def mesures(texte):
+    """« 1 To + 512 Go » -> {(1.0, "to"), (512.0, "go")}"""
+    return {(float(m[1]), unite) for unite, ecriture in UNITES.items()
+            for m in re.finditer(r"(\d+(?:\.\d+)?)\s*\)?\s*" + ecriture, simple(texte))}
+
+
+def unites_presentes(texte):
+    return {u for u, ecriture in UNITES.items() if re.search(r"(?<![a-z])" + ecriture, simple(texte))}
+
+
+def unite_correcte(champ, valeur, citation):
+    """L'unité de la valeur doit être écrite, et être celle de la citation."""
+    dans_valeur, dans_citation = unites_presentes(valeur), unites_presentes(citation)
+    attendues = UNITES_ATTENDUES.get(champ)
+    if attendues and not dans_valeur & attendues:
+        return False  # « 512 SSD » : 512 quoi ?
+    if not dans_valeur <= dans_citation:
+        return False  # unité jamais écrite dans la citation
+    citees = mesures(citation)
+    for nombre, unite in mesures(valeur):
+        autres = {u for n, u in citees if n == nombre}
+        if autres and unite not in autres:
+            return False  # « 512 To » alors que la citation dit « 512 Go »
+    return True
+
+
 def verifier_reponse(champ, reponse, passages):
     """Contrôle automatique. Renvoie (verdict, passage source ou None)."""
     numero, citation, valeur = reponse["numero"], reponse["citation"].strip(), reponse["valeur"].strip()
@@ -111,4 +146,6 @@ def verifier_reponse(champ, reponse, passages):
         return "refus : nombre absent de la citation", None
     if normaliser(champ, valeur) is None:  # par exemple une durée à la place d'une date
         return "refus : valeur d'un autre type", None
+    if not unite_correcte(champ, valeur, citation):
+        return "refus : unité absente ou différente", None
     return "ok", source

@@ -164,3 +164,33 @@ Les règles de l'approche 3 avaient déjà été corrigées au bloc C : son prem
 **Aide de l'IA (Claude Code) :**
 - Choix des modèles, écriture et test du code, texte de cette entrée.
 - Texte et annotations des documents de test non affichés et non utilisés.
+
+## 2026-12-28 : Contrôle de l'unité, choix du LLM et gel
+
+**Fait :**
+- Bloc D validé par moi. mistral essayé par moi sur doc04, `penalite_taux` : réponse acceptée, 66 s, chargement compris.
+- `src/modeles.py` : la vérification contrôle l'unité. « 512 To » est refusé si la citation dit « 512 Go ». Testée sur 22 cas.
+- mistral lancé sur les 33 questions, avec la même consigne, les mêmes passages et la même vérification que qwen3.
+- `data/essai.py` fonctionne avec les deux modèles et refuse les documents de test.
+- Règles, consigne et modèles figés : `docs/gel.md`.
+
+**Comparaison des deux LLM sur doc01, doc02 et doc04 (31 valeurs présentes) :**
+
+| Modèle | Justes | Données | Précision | Rappel | F1 | F1 même page | Temps |
+|---|---|---|---|---|---|---|---|
+| qwen3:1.7b, sans contrôle de l'unité | 10 | 16 | 0,62 | 0,32 | 0,43 | 0,43 | 262 s |
+| qwen3:1.7b, avec contrôle | 10 | 13 | 0,77 | 0,32 | 0,45 | 0,45 | 262 s |
+| **mistral, avec contrôle (retenu)** | 18 | 20 | 0,90 | 0,58 | 0,71 | 0,67 | 2022 s |
+
+**Constats :**
+- mistral est retenu pour son F1. Il est environ 8 fois plus lent : 61 s par question en moyenne.
+- Premier passage de mistral, sans aucune correction ensuite.
+- Le contrôle refuse aussi une valeur sans unité, un ajout de Claude Code que je n’avais pas demandé. Il écarte deux tailles d'écran exactes de mistral, « 23.8 » et « 23,8 ». Sans cette partie, mistral aurait 20 justes sur 22 données et un F1 de 0,75.
+- Ce contrôle, écrit avant de voir les réponses de mistral, n'a pas été assoupli après coup.
+- mistral échoue surtout sur le processeur (0 sur 3).
+
+**Limite :** le choix du modèle est fait sur les 3 documents de réglage. Son score y est donc un peu optimiste.
+
+**Aide de l'IA (Claude Code) :**
+- Écriture et test du contrôle, lancement de mistral, comparaison, `docs/gel.md`, texte de cette entrée.
+- Texte et annotations des documents de test non affichés et non utilisés.

@@ -27,7 +27,7 @@ Placer les PDF dans `data/raw/`, puis, depuis la racine du projet :
 .venv\Scripts\python src\evaluer.py              # les 4 approches, scores sur le réglage
 ```
 
-Les approches 3 et 4 utilisent [Ollama](https://ollama.com) sur l'ordinateur, sans envoi de données : `ollama pull embeddinggemma` et `ollama pull qwen3:1.7b`.
+Les approches 3 et 4 utilisent [Ollama](https://ollama.com) sur l'ordinateur, sans envoi de données : `ollama pull embeddinggemma` et `ollama pull mistral`.
 
 Les règles d'annotation sont dans `docs/champs.md`.
 

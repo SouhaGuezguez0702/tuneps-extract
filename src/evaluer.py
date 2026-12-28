@@ -2,9 +2,10 @@
 
 Entrées : data/passages/docXX.json, annotations/annotations.csv
 Sorties : data/resultats/reglage_<approche>.csv (chaque prédiction, sa source, juste ou non)
-          data/resultats/llm_reponses.json (réponses brutes du LLM, refus compris)
+          data/resultats/llm_reponses_<modele>.json (réponses brutes du LLM, refus compris)
 Usage   : .venv\\Scripts\\python src\\evaluer.py                    (tout, LLM compris : plusieurs minutes)
           .venv\\Scripts\\python src\\evaluer.py regex bm25         (seulement ces approches)
+          .venv\\Scripts\\python src\\evaluer.py llm modele=mistral  (essayer un autre LLM)
           .venv\\Scripts\\python src\\evaluer.py recherche           (seulement les scores de recherche)
 """
 import csv
@@ -14,6 +15,7 @@ import time
 from collections import Counter
 
 import annotations as A
+import modeles
 from modeles import TEMPS, demander, verifier_reponse
 from normalisation import normaliser
 from recherche import RECHERCHES, REQUETES
@@ -106,6 +108,7 @@ def main(choix, documents=A.REGLAGE):
             print("Annotation non normalisable :", l["document"], l["champ"])
 
     RESULTATS.mkdir(parents=True, exist_ok=True)
+    modele = modeles.LLM.replace(":", "-")  # « : » est interdit dans un nom de fichier Windows
     for nom in [n for n in APPROCHES if n in choix]:
         debut, avant = time.perf_counter(), TEMPS["calcul"]
         resultats = [(l, APPROCHES[nom](l["champ"], passages[l["document"]])) for l in lignes]
@@ -118,10 +121,10 @@ def main(choix, documents=A.REGLAGE):
         print(f"{'TOTAL même page':<22}{s[0]:>6}{s[1]:>8}{s[2]:>10}{s[3]:>11.2f}{s[4]:>7.2f}{s[5]:>6.2f}")
         print(f"Temps : {duree:.1f} s pour {len(lignes)} questions ; calcul des modèles, même déjà en cache : "
               f"{TEMPS['calcul'] - avant:.1f} s")
-        enregistrer(nom, resultats)
+        enregistrer(f"llm_{modele}" if nom == "llm" else nom, resultats)
     if "llm" in choix:
-        print("Réponses du LLM :", dict(Counter(r["verdict"] for r in REPONSES_LLM)))
-        (RESULTATS / "llm_reponses.json").write_text(
+        print(f"Réponses de {modeles.LLM} :", dict(Counter(r["verdict"] for r in REPONSES_LLM)))
+        (RESULTATS / f"llm_reponses_{modele}.json").write_text(
             json.dumps(REPONSES_LLM, ensure_ascii=False, indent=1), encoding="utf-8")
     if "recherche" in choix:
         mesurer_recherche([l for l in lignes if l["passage"]], passages)
@@ -148,7 +151,9 @@ def enregistrer(nom, resultats):
 
 if __name__ == "__main__":
     connus = [*APPROCHES, "recherche"]
-    demandes = sys.argv[1:] or connus
+    for option in [a for a in sys.argv[1:] if a.startswith("modele=")]:
+        modeles.LLM = option.removeprefix("modele=")
+    demandes = [a for a in sys.argv[1:] if not a.startswith("modele=")] or connus
     if inconnus := set(demandes) - set(connus):
         sys.exit(f"Inconnu : {', '.join(inconnus)}. Choix possibles : {', '.join(connus)}")
     main(demandes)
