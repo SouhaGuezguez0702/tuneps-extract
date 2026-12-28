@@ -1,20 +1,29 @@
-"""Lancer les approches 1 (regex) et 2 (BM25 + règles) et les noter sur les documents de réglage.
+"""Lancer les quatre approches et les noter sur les documents de réglage.
 
 Entrées : data/passages/docXX.json, annotations/annotations.csv
-Sortie  : data/resultats/reglage.csv (chaque prédiction, sa source, juste ou non)
-Usage   : .venv\\Scripts\\python src\\evaluer.py
+Sorties : data/resultats/reglage_<approche>.csv (chaque prédiction, sa source, juste ou non)
+          data/resultats/llm_reponses.json (réponses brutes du LLM, refus compris)
+Usage   : .venv\\Scripts\\python src\\evaluer.py                    (tout, LLM compris : plusieurs minutes)
+          .venv\\Scripts\\python src\\evaluer.py regex bm25         (seulement ces approches)
+          .venv\\Scripts\\python src\\evaluer.py recherche           (seulement les scores de recherche)
 """
 import csv
 import json
+import sys
+import time
+from collections import Counter
 
 import annotations as A
+from modeles import TEMPS, demander, verifier_reponse
 from normalisation import normaliser
-from recherche import REQUETES, classer_bm25
+from recherche import RECHERCHES, REQUETES
 from regles import appliquer
 
 PASSAGES = A.RACINE / "data" / "passages"
 RESULTATS = A.RACINE / "data" / "resultats"
-TOP_K = 5  # nombre de passages lus par les règles dans l'approche 2
+TOP_K = 5  # nombre de passages gardés par la recherche
+RECHERCHE_LLM = "hybride"  # recherche qui fournit les passages au LLM
+REPONSES_LLM = []  # réponses brutes, gardées pour analyser les refus
 
 
 def extraire(champ, passages):
@@ -28,16 +37,34 @@ def extraire(champ, passages):
     return None
 
 
-def approche_bm25(champ, passages):
-    """Les règles ne lisent que les TOP_K passages les mieux classés."""
-    retenus = classer_bm25(REQUETES[champ], passages)[:TOP_K]
+def selectionner(recherche, champ, passages):
+    """Garde les TOP_K passages les mieux classés."""
+    retenus = RECHERCHES[recherche](REQUETES[champ], passages)[:TOP_K]
     if champ.startswith("spec_") or champ == "garantie":
         # Définition : le PREMIER ordinateur du document, donc lecture dans l'ordre du document
         retenus.sort(key=passages.index)
-    return extraire(champ, retenus)
+    return retenus
 
 
-APPROCHES = {"regex": extraire, "bm25": approche_bm25}  # regex : tout le document, dans l'ordre
+def approche_llm(champ, passages):
+    """Le LLM lit les passages retenus ; sa réponse est refusée si la citation est introuvable."""
+    retenus = selectionner(RECHERCHE_LLM, champ, passages)
+    reponse = demander(champ, retenus)
+    verdict, source = verifier_reponse(champ, reponse, retenus)
+    REPONSES_LLM.append({"document": passages[0]["document"], "champ": champ, "verdict": verdict,
+                         "passages": [p["id"] for p in retenus], **reponse})
+    if verdict != "ok":
+        return None
+    return {"valeur": reponse["valeur"].strip(), "article": source["article"],
+            "page": source["page"], "passage": reponse["citation"].strip()}
+
+
+APPROCHES = {
+    "regex": extraire,  # tout le document, dans l'ordre
+    "bm25": lambda champ, passages: extraire(champ, selectionner("bm25", champ, passages)),
+    "embeddings": lambda champ, passages: extraire(champ, selectionner("embeddings", champ, passages)),
+    "llm": approche_llm,
+}
 
 
 def juste(ligne, prediction):
@@ -71,39 +98,57 @@ def rang_du_bon_passage(ligne, classement):
             return rang
 
 
-def main(documents=A.REGLAGE):
+def main(choix, documents=A.REGLAGE):
     lignes = [l for l in A.lire() if l["document"] in documents]
     passages = {d: json.loads((PASSAGES / f"{d}.json").read_text(encoding="utf-8")) for d in documents}
     for l in lignes:  # une annotation illisible pour la normalisation fausserait les scores
         if l["statut"] == "présent" and normaliser(l["champ"], l["valeur"]) is None:
             print("Annotation non normalisable :", l["document"], l["champ"])
 
-    tout = {nom: [(l, f(l["champ"], passages[l["document"]])) for l in lignes] for nom, f in APPROCHES.items()}
-    for nom, resultats in tout.items():
+    RESULTATS.mkdir(parents=True, exist_ok=True)
+    for nom in [n for n in APPROCHES if n in choix]:
+        debut, avant = time.perf_counter(), TEMPS["calcul"]
+        resultats = [(l, APPROCHES[nom](l["champ"], passages[l["document"]])) for l in lignes]
+        duree = time.perf_counter() - debut
         print(f"\n{nom:<22}justes données attendues  précision rappel   F1")
         for champ in A.CHAMPS + ["TOTAL"]:
             s = scores([(l, p) for l, p in resultats if champ in (l["champ"], "TOTAL")])
             print(f"{champ:<22}{s[0]:>6}{s[1]:>8}{s[2]:>10}{s[3]:>11.2f}{s[4]:>7.2f}{s[5]:>6.2f}")
         s = scores(resultats, meme_page)
         print(f"{'TOTAL même page':<22}{s[0]:>6}{s[1]:>8}{s[2]:>10}{s[3]:>11.2f}{s[4]:>7.2f}{s[5]:>6.2f}")
+        print(f"Temps : {duree:.1f} s pour {len(lignes)} questions ; calcul des modèles, même déjà en cache : "
+              f"{TEMPS['calcul'] - avant:.1f} s")
+        enregistrer(nom, resultats)
+    if "llm" in choix:
+        print("Réponses du LLM :", dict(Counter(r["verdict"] for r in REPONSES_LLM)))
+        (RESULTATS / "llm_reponses.json").write_text(
+            json.dumps(REPONSES_LLM, ensure_ascii=False, indent=1), encoding="utf-8")
+    if "recherche" in choix:
+        mesurer_recherche([l for l in lignes if l["passage"]], passages)
 
-    rangs = [rang_du_bon_passage(l, classer_bm25(REQUETES[l["champ"]], passages[l["document"]]))
-             for l in lignes if l["passage"]]
-    print(f"\nRecherche BM25 sur {len(rangs)} passages annotés :",
-          ", ".join(f"recall@{k} = {sum(r is not None and r <= k for r in rangs) / len(rangs):.2f}" for k in (1, 3, 5, 10)),
-          f", MRR = {sum(1 / r for r in rangs if r) / len(rangs):.2f}")
 
-    RESULTATS.mkdir(parents=True, exist_ok=True)
-    with (RESULTATS / "reglage.csv").open("w", newline="", encoding="utf-8-sig") as f:
+def mesurer_recherche(lignes, passages):
+    print(f"\nRecherche sur {len(lignes)} passages annotés")
+    for nom, classer in RECHERCHES.items():
+        rangs = [rang_du_bon_passage(l, classer(REQUETES[l["champ"]], passages[l["document"]])) for l in lignes]
+        rappels = [f"recall@{k} = {sum(r is not None and r <= k for r in rangs) / len(rangs):.2f}" for k in (1, 3, 5, 10)]
+        print(f"{nom:<11}", ", ".join(rappels), f", MRR = {sum(1 / r for r in rangs if r) / len(rangs):.2f}")
+
+
+def enregistrer(nom, resultats):
+    with (RESULTATS / f"reglage_{nom}.csv").open("w", newline="", encoding="utf-8-sig") as f:
         sortie = csv.writer(f, delimiter=";")
         sortie.writerow(["approche", "document", "champ", "statut", "attendu", "trouvé", "juste", "même page", "article", "page", "passage"])
-        for nom, resultats in tout.items():
-            for l, p in resultats:
-                p = p or dict.fromkeys(("valeur", "article", "page", "passage"), "")
-                sortie.writerow([nom, l["document"], l["champ"], l["statut"], l["valeur"], p["valeur"],
-                                 "oui" if juste(l, p if p["valeur"] else None) else "non",
-                                 "oui" if meme_page(l, p if p["valeur"] else None) else "non", p["article"], p["page"], p["passage"]])
+        for l, prediction in resultats:
+            p = prediction or dict.fromkeys(("valeur", "article", "page", "passage"), "")
+            sortie.writerow([nom, l["document"], l["champ"], l["statut"], l["valeur"], p["valeur"],
+                             "oui" if juste(l, prediction) else "non", "oui" if meme_page(l, prediction) else "non",
+                             p["article"], p["page"], p["passage"]])
 
 
 if __name__ == "__main__":
-    main()
+    connus = [*APPROCHES, "recherche"]
+    demandes = sys.argv[1:] or connus
+    if inconnus := set(demandes) - set(connus):
+        sys.exit(f"Inconnu : {', '.join(inconnus)}. Choix possibles : {', '.join(connus)}")
+    main(demandes)

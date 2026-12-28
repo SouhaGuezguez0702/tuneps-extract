@@ -2,7 +2,7 @@
 
 ## Où on en est
 
-Blocs A et C terminés, doc01, doc02 et doc04 annotés. Prochaines étapes : annotation des documents de test par Souha (B.3) et bloc D.
+Blocs A, C et D terminés, doc01, doc02 et doc04 annotés. Prochaine étape : annotation des documents de test par Souha (B.3), puis bloc E.
 
 Accord de l'encadrant sur l'accès aux données et le corpus : **en attente**.
 
@@ -38,10 +38,10 @@ Corpus : 12 PDF. Réglage : doc01, doc02, doc04. Test : doc05 à doc10, et doc12
 - [x] C.5 Comparaison sur les documents de réglage
 
 ## Bloc D : Embeddings et LLM
-- [ ] D.1 Recherche par embeddings multilingues, puis hybride avec BM25
-- [ ] D.2 Approche 3 : embeddings + mêmes règles que l'approche 2
-- [ ] D.3 Approche 4 : LLM local avec Ollama, limité aux passages fournis
-- [ ] D.4 Vérification automatique : refus si la citation est absente du passage
+- [x] D.1 Recherche par embeddings multilingues, puis hybride avec BM25 (`src/recherche.py`)
+- [x] D.2 Approche 3 : embeddings + mêmes règles que l'approche 2
+- [x] D.3 Approche 4 : LLM local avec Ollama, limité aux passages fournis (`src/modeles.py`)
+- [x] D.4 Vérification automatique : refus si la citation est absente du passage
 
 ## Bloc E : Final
 - [ ] E.1 Figer le code, les prompts et les configurations
@@ -58,6 +58,8 @@ Limites à signaler dans le rapport :
 
 - Les règles ont été écrites en voyant les 3 documents de réglage : les scores de réglage sont optimistes, seul le test compte.
 - Une valeur juste peut venir du mauvais appareil : donner aussi le score « même page ».
+- Le LLM est un petit modèle (1,7 milliard de paramètres), choisi pour tenir en mémoire : ses scores ne valent pas pour tous les LLM.
+- La vérification prouve que la citation existe et contient les nombres de la valeur. Elle ne contrôle ni l'unité ni le sens.
 
 ## Repli
 4 champs au lieu de 6. Pas d'OCR : les pages scannées sont une limite documentée.

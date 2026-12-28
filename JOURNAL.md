@@ -108,3 +108,59 @@ BM25 : recall@1 = 0,52, recall@3 = 0,88, recall@5 = 0,94, recall@10 = 0,97, MRR 
 **Aide de l'IA (Claude Code) :**
 - Écriture et test des quatre scripts, corrections, texte de cette entrée.
 - Texte et annotations des documents de test non affichés et non utilisés.
+
+## 2026-12-28 : Bloc D, embeddings et LLM
+
+**Fait :**
+- Bloc C et ses décisions validés par moi.
+- PC : 15,6 Go de RAM, environ 3,5 Go libres, processeur i5-13420H, pas de carte graphique dédiée.
+- `src/recherche.py` : recherche par embeddings (`embeddinggemma`, téléchargé dans Ollama) et hybride avec BM25 (fusion RRF).
+- `src/modeles.py` : appels à Ollama, cache sur disque, question au LLM (`qwen3:1.7b`, déjà installé), vérification des citations.
+- `src/evaluer.py` : les quatre approches, les trois recherches et les temps de calcul.
+
+**Premier score de chaque approche, avant toute correction (31 valeurs présentes) :**
+
+| Approche | Justes | Données | Précision | Rappel | F1 |
+|---|---|---|---|---|---|
+| 1. Regex (bloc C) | 31 | 33 | 0,94 | 1,00 | 0,97 |
+| 2. BM25 + règles (bloc C) | 27 | 32 | 0,84 | 0,87 | 0,86 |
+| 3. Embeddings + règles | 29 | 29 | 1,00 | 0,94 | 0,97 |
+| 4. LLM + recherche hybride | 10 | 26 | 0,38 | 0,32 | 0,35 |
+
+Les règles de l'approche 3 avaient déjà été corrigées au bloc C : son premier score n'est pas comparable à ceux des approches 1 et 2.
+
+**Scores après correction :**
+
+| Approche | Justes | Données | Précision | Rappel | F1 | F1 même page |
+|---|---|---|---|---|---|---|
+| 1. Regex | 31 | 31 | 1,00 | 1,00 | 1,00 | 0,94 |
+| 2. BM25 + règles | 31 | 31 | 1,00 | 1,00 | 1,00 | 0,90 |
+| 3. Embeddings + règles (non corrigée) | 29 | 29 | 1,00 | 0,94 | 0,97 | 0,90 |
+| 4. LLM + recherche hybride | 10 | 16 | 0,62 | 0,32 | 0,43 | 0,43 |
+
+**Recherche (33 passages) :**
+
+| | recall@1 | recall@3 | recall@5 | recall@10 | MRR |
+|---|---|---|---|---|---|
+| BM25 | 0,52 | 0,88 | 0,94 | 0,97 | 0,70 |
+| Embeddings | 0,73 | 0,88 | 0,88 | 0,94 | 0,80 |
+| Hybride | 0,70 | 0,88 | 0,91 | 0,97 | 0,79 |
+
+**Temps pour 33 questions :** regex 0,6 s, BM25 1,1 s, embeddings environ 70 s, LLM 511 s au premier essai et 264 s au second. Temps variables selon la charge du PC.
+
+**Une seule série de corrections du LLM :**
+- Consigne : format attendu précisé pour chaque champ, avec l'unité.
+- Contrôle : citation cherchée dans tous les passages fournis si le LLM donne un mauvais numéro ; valeur d'un autre type refusée.
+- Effet : précision de 0,38 à 0,62, même nombre de valeurs justes. 17 réponses refusées sur 33, contre 7.
+
+**Limites :**
+- Embeddings : la garantie de doc01 et de doc02 n'est pas trouvée, car c'est une ligne d'un grand tableau.
+- LLM : confond taux et plafond, invente parfois des détails, oublie l'unité.
+- La vérification ne contrôle pas l'unité : pour doc02, « 512 To » a été accepté alors que la citation dit « 512 Go ».
+- Trois documents, déjà vus pour écrire les règles : aucune conclusion possible avant le test.
+
+**Décisions de Claude Code, à valider :** `qwen3:1.7b` plutôt que `mistral`, trop gros pour la mémoire libre ; `embeddinggemma` dans Ollama, sans bibliothèque Python en plus ; recherche hybride pour le LLM, choisie avant de voir les scores ; 5 passages fournis ; température 0.
+
+**Aide de l'IA (Claude Code) :**
+- Choix des modèles, écriture et test du code, texte de cette entrée.
+- Texte et annotations des documents de test non affichés et non utilisés.

@@ -1,8 +1,9 @@
-"""Recherche BM25 : classer les passages d'un document pour chaque champ."""
+"""Classer les passages d'un document pour chaque champ : BM25, embeddings, hybride."""
 import math
 import re
 from collections import Counter
 
+from modeles import vecteurs
 from normalisation import simple
 
 # Une question par champ, avec le vocabulaire habituel des cahiers des charges.
@@ -22,6 +23,7 @@ REQUETES = {
 MOTS_VIDES = set("a au aux ce ces d dans de des du en est et il l la le les leur ou par pour qu que qui "
                  "sa se ses son sur un une".split())
 K1, B = 1.5, 0.75  # réglages habituels de BM25
+VECTEURS = {}  # mémoire : vecteurs déjà calculés
 
 
 def mots(texte):
@@ -45,3 +47,31 @@ def classer_bm25(requete, passages):
 
     scores = [score(s, l) for s, l in zip(sacs, longueurs)]
     return [passages[i] for i in sorted(range(len(passages)), key=lambda i: -scores[i])]
+
+
+def classer_embeddings(requete, passages):
+    """Classe les passages par proximité de sens avec la requête (cosinus entre vecteurs)."""
+    cle = passages[0]["document"]
+    if cle not in VECTEURS:  # les passages d'un document ne sont calculés qu'une fois
+        # Préfixes demandés par la documentation du modèle embeddinggemma
+        VECTEURS[cle] = vecteurs([f"title: {p['titre'] or 'none'} | text: {p['texte']}" for p in passages])
+    if requete not in VECTEURS:
+        VECTEURS[requete] = vecteurs([f"task: search result | query: {requete}"])[0]
+
+    def cosinus(a, b):
+        return sum(x * y for x, y in zip(a, b)) / (math.hypot(*a) * math.hypot(*b))
+
+    scores = [cosinus(VECTEURS[requete], v) for v in VECTEURS[cle]]
+    return [passages[i] for i in sorted(range(len(passages)), key=lambda i: -scores[i])]
+
+
+def classer_hybride(requete, passages):
+    """Fusionne les deux classements : chaque passage reçoit 1/(60+rang) de chacun (méthode RRF)."""
+    points = Counter()
+    for classement in (classer_bm25(requete, passages), classer_embeddings(requete, passages)):
+        for rang, p in enumerate(classement, start=1):
+            points[p["id"]] += 1 / (60 + rang)
+    return sorted(passages, key=lambda p: -points[p["id"]])
+
+
+RECHERCHES = {"bm25": classer_bm25, "embeddings": classer_embeddings, "hybride": classer_hybride}

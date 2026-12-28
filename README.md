@@ -24,13 +24,15 @@ Placer les PDF dans `data/raw/`, puis, depuis la racine du projet :
 .venv\Scripts\python src\decoupage.py             # passages par article
 .venv\Scripts\python src\annotations.py creer     # fichier d'annotation vide
 .venv\Scripts\python src\annotations.py verifier  # vérification du format
-.venv\Scripts\python src\evaluer.py              # regex et BM25, scores sur le réglage
+.venv\Scripts\python src\evaluer.py              # les 4 approches, scores sur le réglage
 ```
+
+Les approches 3 et 4 utilisent [Ollama](https://ollama.com) sur l'ordinateur, sans envoi de données : `ollama pull embeddinggemma` et `ollama pull qwen3:1.7b`.
 
 Les règles d'annotation sont dans `docs/champs.md`.
 
 ## Avancement
-Blocs A (préparation) et C (baselines) terminés. Voir `PLAN.md`.
+Blocs A (préparation), C (baselines) et D (embeddings et LLM) terminés. Voir `PLAN.md`.
 
 ## Avertissement
 Prototype pédagogique, qui ne constitue pas un avis juridique. Toute valeur doit être vérifiée dans le passage cité.
