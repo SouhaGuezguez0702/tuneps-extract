@@ -1,0 +1,87 @@
+﻿approche;document;champ;catégorie
+regex;doc05;spec_processeur;Autre matériel
+regex;doc05;spec_ram;Autre matériel
+regex;doc05;spec_stockage;Autre matériel
+regex;doc05;spec_ecran;Autre matériel
+regex;doc06;delai_livraison;Autre information du texte
+regex;doc06;penalite_taux;Formulation non prévue par les règles
+regex;doc06;garantie;Formulation non prévue par les règles
+regex;doc07;spec_systeme;Valeur partielle ou non comparable
+regex;doc07;penalite_taux;Formulation non prévue par les règles
+regex;doc08;spec_processeur;Autre matériel
+regex;doc08;spec_ecran;Autre matériel
+regex;doc09;delai_livraison;Autre information du texte
+regex;doc09;penalite_taux;Autre information du texte
+regex;doc09;garantie;Clauses contradictoires
+regex;doc10;spec_processeur;Valeur partielle ou non comparable
+regex;doc10;spec_systeme;Autre matériel
+regex;doc10;delai_livraison;Clauses contradictoires
+regex;doc10;penalite_taux;Formulation non prévue par les règles
+regex;doc10;date_limite;Autre information du texte
+bm25;doc05;spec_processeur;Autre matériel
+bm25;doc05;spec_ram;Autre matériel
+bm25;doc05;spec_stockage;Autre matériel
+bm25;doc05;spec_ecran;Autre matériel
+bm25;doc05;date_limite;Passage non fourni par la recherche
+bm25;doc06;delai_livraison;Formulation non prévue par les règles
+bm25;doc06;penalite_taux;Formulation non prévue par les règles
+bm25;doc06;garantie;Formulation non prévue par les règles
+bm25;doc07;spec_systeme;Valeur partielle ou non comparable
+bm25;doc07;penalite_taux;Formulation non prévue par les règles
+bm25;doc08;spec_processeur;Autre matériel
+bm25;doc08;garantie;Formulation non prévue par les règles
+bm25;doc09;penalite_taux;Autre information du texte
+bm25;doc09;garantie;Clauses contradictoires
+bm25;doc10;spec_processeur;Valeur partielle ou non comparable
+bm25;doc10;spec_systeme;Autre matériel
+bm25;doc10;delai_livraison;Formulation non prévue par les règles
+bm25;doc10;penalite_taux;Formulation non prévue par les règles
+bm25;doc10;date_limite;Passage non fourni par la recherche
+embeddings;doc05;spec_processeur;Autre matériel
+embeddings;doc05;spec_ram;Autre matériel
+embeddings;doc05;spec_stockage;Autre matériel
+embeddings;doc05;spec_ecran;Autre matériel
+embeddings;doc05;date_limite;Passage non fourni par la recherche
+embeddings;doc06;delai_livraison;Formulation non prévue par les règles
+embeddings;doc06;penalite_taux;Formulation non prévue par les règles
+embeddings;doc06;garantie;Formulation non prévue par les règles
+embeddings;doc06;date_limite;Passage non fourni par la recherche
+embeddings;doc07;spec_systeme;Valeur partielle ou non comparable
+embeddings;doc07;penalite_taux;Formulation non prévue par les règles
+embeddings;doc08;spec_processeur;Autre matériel
+embeddings;doc08;spec_stockage;Passage non fourni par la recherche
+embeddings;doc08;spec_ecran;Passage non fourni par la recherche
+embeddings;doc08;garantie;Formulation non prévue par les règles
+embeddings;doc09;penalite_taux;Autre information du texte
+embeddings;doc09;garantie;Formulation non prévue par les règles
+embeddings;doc10;spec_processeur;Valeur partielle ou non comparable
+embeddings;doc10;spec_systeme;Autre matériel
+embeddings;doc10;delai_livraison;Formulation non prévue par les règles
+embeddings;doc10;penalite_taux;Formulation non prévue par les règles
+embeddings;doc10;date_limite;Passage non fourni par la recherche
+llm_mistral;doc05;spec_processeur;Autre matériel
+llm_mistral;doc05;spec_stockage;Autre matériel
+llm_mistral;doc05;delai_livraison;Citation non recopiée mot pour mot
+llm_mistral;doc05;penalite_taux;Citation non recopiée mot pour mot
+llm_mistral;doc05;penalite_plafond;Citation non recopiée mot pour mot
+llm_mistral;doc05;date_limite;Citation non recopiée mot pour mot
+llm_mistral;doc06;penalite_taux;Unité ou format refusé
+llm_mistral;doc06;garantie;Autre information du texte
+llm_mistral;doc06;criteres_evaluation;Citation non recopiée mot pour mot
+llm_mistral;doc06;date_limite;Citation non recopiée mot pour mot
+llm_mistral;doc07;spec_processeur;Citation non recopiée mot pour mot
+llm_mistral;doc07;spec_ram;Unité ou format refusé
+llm_mistral;doc07;penalite_taux;Unité ou format refusé
+llm_mistral;doc08;spec_processeur;Passage non fourni par la recherche
+llm_mistral;doc08;spec_ram;Unité ou format refusé
+llm_mistral;doc08;spec_stockage;Valeur partielle ou non comparable
+llm_mistral;doc08;spec_ecran;Passage non fourni par la recherche
+llm_mistral;doc09;delai_livraison;Citation non recopiée mot pour mot
+llm_mistral;doc09;penalite_taux;Valeur partielle ou non comparable
+llm_mistral;doc09;date_limite;Citation non recopiée mot pour mot
+llm_mistral;doc10;spec_processeur;Valeur partielle ou non comparable
+llm_mistral;doc10;spec_ram;Unité ou format refusé
+llm_mistral;doc10;spec_ecran;Citation non recopiée mot pour mot
+llm_mistral;doc10;penalite_taux;Unité ou format refusé
+llm_mistral;doc10;date_limite;Passage non fourni par la recherche
+llm_mistral;doc12;delai_livraison;Autre information du texte

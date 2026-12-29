@@ -29,3 +29,7 @@ Début du SHA-256, calculé avec des fins de ligne LF. Si un fichier change, son
 | `src/evaluer.py` | `7bc53ef31613cffa` |
 
 `src/evaluer.py` devra changer au bloc E, seulement pour lancer le test, les tableaux et les graphiques. Les quatre approches et le calcul des scores qu'il contient restent identiques.
+
+## Au lancement du test (29/12/2026, 15 h 12)
+
+Les 7 empreintes ci-dessus ont été vérifiées : aucune n'avait changé. `src/evaluer.py` a ensuite reçu le mode `test` (documents de test, enregistrement avant les scores, refus d'un second lancement). Sa nouvelle empreinte est `21455d32f674d48c`. Relancé sur le réglage, il redonne exactement les mêmes résultats. Les 6 autres scripts sont identiques avant et après le test.

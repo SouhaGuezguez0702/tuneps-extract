@@ -194,3 +194,44 @@ Les règles de l'approche 3 avaient déjà été corrigées au bloc C : son prem
 **Aide de l'IA (Claude Code) :**
 - Écriture et test du contrôle, lancement de mistral, comparaison, `docs/gel.md`, texte de cette entrée.
 - Texte et annotations des documents de test non affichés et non utilisés.
+
+## 2026-12-29 : Bloc E, test final
+
+**Annotations du test :** les 77 lignes de doc05 à doc10 et doc12 ont été proposées par une IA (Claude), puis vérifiées par moi dans les pages. Elles n'ont pas été modifiées après le test.
+
+**Fait :**
+- Empreintes de `docs/gel.md` vérifiées avant le test : inchangées. `src/evaluer.py` : ajout du mode `test`, rien d'autre.
+- Test lancé une seule fois, à 15 h 12, terminé à 16 h 50. Réponses brutes enregistrées avant les scores, dans `data/resultats/test/`.
+- `src/analyse.py` : tableaux (`docs/resultats.md`), 3 graphiques (`docs/figures/`), liste des erreurs.
+- `src/demo.py` : un PDF en entrée, les champs et leurs sources en sortie. Essayée sur doc01.
+- `matplotlib` ajouté pour les graphiques.
+
+**Déroulement :** j'ai cru à une interruption, car le PC s'est mis en veille. Vérification faite, le test ne s'est pas arrêté et rien n'a été relancé : 77 réponses de mistral sur 77, calculées une fois. Le PC était en veille connectée de 15 h 48 à 16 h 41, et mistral y a été environ 2,5 fois plus lent à longueur de texte égale. Son temps est donc surestimé. Les temps donnés sont les temps de calcul gardés dans le cache.
+
+**Résultats (77 questions, 50 valeurs présentes, 27 absentes) :**
+
+| Approche | Justes | Données | Précision | Rappel | F1 | F1 même page | Inventées | Temps |
+|---|---|---|---|---|---|---|---|---|
+| Regex | 35 | 50 | 0,70 | 0,70 | 0,70 | 0,62 | 4 | 0,5 s |
+| BM25 + règles | 35 | 45 | 0,78 | 0,70 | 0,74 | 0,69 | 4 | 1,4 s |
+| Embeddings + règles | 32 | 43 | 0,74 | 0,64 | 0,69 | 0,58 | 4 | 183,6 s |
+| LLM (mistral) | 27 | 34 | 0,79 | 0,54 | 0,64 | 0,48 | 3 | 5707,9 s |
+
+**Erreurs :** 86, toutes classées par cause (`docs/categories_erreurs.csv`), sur 34 questions différentes. Causes principales : valeur d'un autre matériel (21) et formulation non prévue par les règles (19). La vérification a refusé 22 réponses de mistral, dont 9 avec une valeur exacte.
+
+**Limites :**
+- Seuls 3 documents de test sur 7 demandent un ordinateur (doc07, doc08, doc10).
+- Le PDF de doc12 est incomplet : le sommaire annonce les articles 17 (délai), 21 (pénalités) et 27 (garantie), mais le texte s'arrête à l'article 14. Dix champs y sont « absents » pour cette raison ou parce qu'il s'agit de serveurs.
+- doc09 : la pénalité est en dinars (50 DT par jour), donc non normalisable. Gardée, et comptée fausse ou manquante pour toutes les approches.
+- doc10 : le processeur annoté « 64 bits » n'est pas normalisable non plus.
+- Claude a proposé les annotations du test et écrit les règles : un même biais est possible.
+
+**Annotations à revoir par moi, signalées par Claude Code et non modifiées :**
+- doc10, délai : 1 mois annoté (p. 10), mais le tableau de l'ordinateur dit 60 jours (p. 8). Notre règle donne la priorité à la valeur propre à l'ordinateur.
+- doc09, garantie : 1 an annoté (article 11), mais le tableau du matériel dit 5 ans (p. 8).
+- doc06 et doc10, taux : 0,05 % et 0,2 % sont calculés à partir de « 0,0005 » et « 1/500ème ». doc08, stockage : le texte dit « 512 SSD », sans « Go ». `docs/champs.md` demande de noter seulement ce qui est écrit.
+
+**Aide de l'IA (Claude Code) :**
+- Mode test, lancement, analyse, graphiques, démo, texte de cette entrée.
+- Classement des 86 erreurs fait par Claude Code, à vérifier par moi (tâche E.3).
+- Texte et annotations des documents de test lus par Claude Code seulement après la fin du test.

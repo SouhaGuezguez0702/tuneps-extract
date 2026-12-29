@@ -2,7 +2,7 @@
 
 ## Où on en est
 
-Blocs A, C et D terminés, doc01, doc02 et doc04 annotés. Version figée (`docs/gel.md`). Prochaine étape : annotation des documents de test par Souha (B.3), puis test unique (E.2).
+Blocs A à E terminés côté code. Test final lancé une seule fois le 29/12/2026 (`docs/resultats.md`). Prochaine étape : vérification des erreurs par Souha (E.3), puis rapport (E.7).
 
 Accord de l'encadrant sur l'accès aux données et le corpus : **en attente**.
 
@@ -26,7 +26,7 @@ Corpus : 12 PDF. Réglage : doc01, doc02, doc04. Test : doc05 à doc10, et doc12
 ## Bloc B : Annotation
 - [x] B.1 **[Souha]** Remplacer doc11, surtout en arabe, par doc12 dans le test
 - [x] B.2 **[Souha]** Annoter doc01, doc02 et doc04 (33 lignes)
-- [ ] B.3 **[Souha]** Annoter les documents de test (77 lignes)
+- [x] B.3 Annoter les documents de test (77 lignes) : proposées par une IA (Claude), puis vérifiées par Souha dans les pages
 - [ ] B.4 **[Souha]** Réannoter environ 20 % des lignes après quelques jours
 - [ ] B.5 Calculer la cohérence entre les deux annotations
 
@@ -45,15 +45,19 @@ Corpus : 12 PDF. Réglage : doc01, doc02, doc04. Test : doc05 à doc10, et doc12
 
 ## Bloc E : Final
 - [x] E.1 Figer les règles, la consigne, les modèles et les configurations (`docs/gel.md`)
-- [ ] E.2 Lancer le test, une seule fois, sur les documents de test
+- [x] E.2 Lancer le test, une seule fois, sur les documents de test
 - [ ] E.3 **[Souha]** Vérifier à la main les citations et classer les erreurs
-- [ ] E.4 Tableaux, graphiques et liste des erreurs
-- [ ] E.5 Petite démonstration : un PDF en entrée, les six champs et leurs sources en sortie
-- [ ] E.6 README de reproduction, testé depuis zéro
+- [x] E.4 Tableaux, graphiques et liste des erreurs (`src/analyse.py`, `docs/resultats.md`)
+- [x] E.5 Petite démonstration : un PDF en entrée, les six champs et leurs sources en sortie (`src/demo.py`)
+- [x] E.6 README de reproduction, testé depuis zéro
 - [ ] E.7 **[Souha]** Rapport (limites, éthique, aide de l'IA) et soutenance
 
 Limites à signaler dans le rapport :
 - Si les documents de test sont annotés avant l'écriture des règles, Souha en connaît déjà le contenu.
+- Les annotations du test ont été proposées par une IA (Claude), puis vérifiées par Souha. Claude a aussi écrit les règles : un même biais est possible.
+- Seuls 3 documents de test sur 7 demandent un ordinateur : chaque champ technique repose sur 3 valeurs.
+- Le PDF de doc12 est incomplet : 10 de ses 11 champs sont absents.
+- Deux valeurs du test ne sont pas normalisables (doc09, pénalité en dinars ; doc10, processeur « 64 bits ») : aucune approche ne peut les réussir.
 - Le système ne traite que le français : doc11, dont 19 pages sur 27 sont surtout en arabe, a été retiré du test avant toute annotation et tout résultat.
 
 - Les règles ont été écrites en voyant les 3 documents de réglage : les scores de réglage sont optimistes, seul le test compte.

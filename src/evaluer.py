@@ -1,4 +1,4 @@
-"""Lancer les quatre approches et les noter sur les documents de réglage.
+"""Lancer les quatre approches et les noter sur les documents de réglage, ou une seule fois sur le test.
 
 Entrées : data/passages/docXX.json, annotations/annotations.csv
 Sorties : data/resultats/reglage_<approche>.csv (chaque prédiction, sa source, juste ou non)
@@ -7,6 +7,8 @@ Usage   : .venv\\Scripts\\python src\\evaluer.py                    (tout, LLM c
           .venv\\Scripts\\python src\\evaluer.py regex bm25         (seulement ces approches)
           .venv\\Scripts\\python src\\evaluer.py llm modele=mistral  (essayer un autre LLM)
           .venv\\Scripts\\python src\\evaluer.py recherche           (seulement les scores de recherche)
+          .venv\\Scripts\\python src\\evaluer.py test                (test final, une seule fois : plus d'une heure)
+Le test écrit dans data/resultats/test/. Les réponses sont enregistrées avant l'affichage des scores.
 """
 import csv
 import json
@@ -24,6 +26,7 @@ from regles import appliquer
 PASSAGES = A.RACINE / "data" / "passages"
 RESULTATS = A.RACINE / "data" / "resultats"
 TOP_K = 5  # nombre de passages gardés par la recherche
+PREFIXE = "reglage"  # début du nom des fichiers de résultats
 RECHERCHE_LLM = "hybride"  # recherche qui fournit les passages au LLM
 REPONSES_LLM = []  # réponses brutes, gardées pour analyser les refus
 
@@ -101,6 +104,7 @@ def rang_du_bon_passage(ligne, classement):
 
 
 def main(choix, documents=A.REGLAGE):
+    temps = {}
     lignes = [l for l in A.lire() if l["document"] in documents]
     passages = {d: json.loads((PASSAGES / f"{d}.json").read_text(encoding="utf-8")) for d in documents}
     for l in lignes:  # une annotation illisible pour la normalisation fausserait les scores
@@ -113,6 +117,8 @@ def main(choix, documents=A.REGLAGE):
         debut, avant = time.perf_counter(), TEMPS["calcul"]
         resultats = [(l, APPROCHES[nom](l["champ"], passages[l["document"]])) for l in lignes]
         duree = time.perf_counter() - debut
+        temps[nom] = {"secondes": duree, "calcul_modeles": TEMPS["calcul"] - avant}
+        enregistrer(f"llm_{modele}" if nom == "llm" else nom, resultats)  # brut, avant tout score
         print(f"\n{nom:<22}justes données attendues  précision rappel   F1")
         for champ in A.CHAMPS + ["TOTAL"]:
             s = scores([(l, p) for l, p in resultats if champ in (l["champ"], "TOTAL")])
@@ -120,14 +126,14 @@ def main(choix, documents=A.REGLAGE):
         s = scores(resultats, meme_page)
         print(f"{'TOTAL même page':<22}{s[0]:>6}{s[1]:>8}{s[2]:>10}{s[3]:>11.2f}{s[4]:>7.2f}{s[5]:>6.2f}")
         print(f"Temps : {duree:.1f} s pour {len(lignes)} questions ; calcul des modèles, même déjà en cache : "
-              f"{TEMPS['calcul'] - avant:.1f} s")
-        enregistrer(f"llm_{modele}" if nom == "llm" else nom, resultats)
+              f"{temps[nom]['calcul_modeles']:.1f} s", flush=True)
     if "llm" in choix:
         print(f"Réponses de {modeles.LLM} :", dict(Counter(r["verdict"] for r in REPONSES_LLM)))
         (RESULTATS / f"llm_reponses_{modele}.json").write_text(
             json.dumps(REPONSES_LLM, ensure_ascii=False, indent=1), encoding="utf-8")
     if "recherche" in choix:
         mesurer_recherche([l for l in lignes if l["passage"]], passages)
+    return temps
 
 
 def mesurer_recherche(lignes, passages):
@@ -139,7 +145,7 @@ def mesurer_recherche(lignes, passages):
 
 
 def enregistrer(nom, resultats):
-    with (RESULTATS / f"reglage_{nom}.csv").open("w", newline="", encoding="utf-8-sig") as f:
+    with (RESULTATS / f"{PREFIXE}_{nom}.csv").open("w", newline="", encoding="utf-8-sig") as f:
         sortie = csv.writer(f, delimiter=";")
         sortie.writerow(["approche", "document", "champ", "statut", "attendu", "trouvé", "juste", "même page", "article", "page", "passage"])
         for l, prediction in resultats:
@@ -149,7 +155,21 @@ def enregistrer(nom, resultats):
                              p["article"], p["page"], p["passage"]])
 
 
+def test_final():
+    """Une fois terminé, le test ne peut plus être relancé."""
+    global RESULTATS, PREFIXE
+    RESULTATS, PREFIXE = RESULTATS / "test", "test"
+    fini = RESULTATS / "test_termine.json"
+    if fini.exists():
+        sys.exit("Le test a déjà été lancé : il ne se relance pas.")
+    temps = main([*APPROCHES, "recherche"], A.TEST)
+    fini.write_text(json.dumps({"date": time.strftime("%Y-%m-%d %H:%M"), "modele": modeles.LLM, "temps": temps},
+                               indent=1), encoding="utf-8")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["test"]:
+        sys.exit(test_final())
     connus = [*APPROCHES, "recherche"]
     for option in [a for a in sys.argv[1:] if a.startswith("modele=")]:
         modeles.LLM = option.removeprefix("modele=")
